@@ -6,6 +6,8 @@ A hands-on cybersecurity lab focused on Windows endpoint monitoring, security ev
 
 This project explores how a Security Operations Center (SOC) analyst can use Wazuh to monitor a Windows endpoint, identify relevant security events, correlate evidence, and assess potential security risks.
 
+Wazuh is an open-source SIEM/XDR platform with endpoint monitoring and security event analysis capabilities. This lab focuses on these capabilities rather than treating Wazuh as a complete replacement for a traditional EDR solution.
+
 The lab is built with virtual machines in a controlled local environment. Experiments are performed using benign, reproducible actions to validate telemetry collection and investigation workflows.
 
 ## Objectives
@@ -22,7 +24,7 @@ The lab is built with virtual machines in a controlled local environment. Experi
 
 | Component | Configuration |
 |---|---|
-| SIEM / EDR | Wazuh 4.14.11 |
+| Security Platform | Wazuh 4.14.11 (SIEM/XDR) |
 | Server | Ubuntu Server 24.04.5 LTS |
 | Endpoint | Windows 10 Home 22H2 |
 | Virtualization | Oracle VirtualBox 7.2.6 |
@@ -66,14 +68,14 @@ A controlled PowerShell process was launched to validate event collection.
 
 ### 3. User Session and Privilege Correlation
 
-The process creation event was correlated with Windows logon and privilege events.
+Windows process creation events were correlated with logon and privilege events.
 
 Events examined:
 - **4624:** Successful logon.
 - **4672:** Special privileges assigned to a new logon.
 - **4688:** Process creation.
 
-The investigation identified an elevated user session and privileges including `SeDebugPrivilege`.
+The investigation identified linked elevated and non-elevated user sessions and privileges including `SeDebugPrivilege`.
 
 **Security interpretation:** The assignment of sensitive privileges indicates capability and potential risk, but does not prove that those privileges were actually used or that the system was compromised.
 
@@ -81,19 +83,22 @@ The investigation identified an elevated user session and privileges including `
 
 The experiments confirmed that the Wazuh environment can collect and index relevant Windows endpoint telemetry.
 
+The final investigation assessed a privileged logon alert as **Benign / Likely Expected Activity**. The detection was a true positive because the special privilege assignment was correctly recorded, but the available evidence did not establish malicious activity or privilege abuse.
+
 An important investigation principle demonstrated in this project is the distinction between:
 
 - **Event detection:** An activity was recorded.
 - **Security indicator:** An observation may warrant further investigation.
 - **Confirmed compromise:** Sufficient evidence establishes malicious activity or unauthorized access.
 
-The controlled experiments did not demonstrate a compromise. All generated activity was intentional and benign.
+The controlled experiments did not demonstrate a compromise. All generated test activity was intentional and benign.
 
 ## Documentation
 
 Detailed investigation notes, observations, and results are available in the [`docs/`](docs/) directory.
 
 - [Session Report — December 3, 2026](docs/session-2026-12-03.md)
+- [Windows Privileged Logon Investigation — December 4, 2026](docs/investigation-2026-12-04.md)
 
 ## Current Status
 
@@ -103,11 +108,12 @@ Detailed investigation notes, observations, and results are available in the [`d
 - [x] FIM creation and deletion detection validated.
 - [x] Windows process creation auditing enabled.
 - [x] Command-line collection validated.
-- [x] Initial user session and privilege correlation completed.
+- [x] User session and privilege correlation completed.
+- [x] Privileged logon alert investigation completed.
+- [x] Final investigation report completed.
 - [ ] Further investigation scenarios.
-- [ ] Alert analysis and detection refinement.
+- [ ] Additional detection refinement.
 - [ ] Incident response and containment workflow.
-- [ ] Final investigation report and project review.
 
 ## Disclaimer
 
