@@ -1,14 +1,14 @@
 # Wazuh EDR Investigation Lab
 
-A hands-on cybersecurity lab focused on Windows endpoint monitoring, security event collection, event correlation, and incident investigation using Wazuh.
+A hands-on cybersecurity lab focused on Windows endpoint monitoring, security event collection, detection engineering, event correlation, and incident investigation using Wazuh.
 
 ## Project Overview
 
-This project explores how a Security Operations Center (SOC) analyst can use Wazuh to monitor a Windows endpoint, identify relevant security events, correlate evidence, and assess potential security risks.
+This project explores how a Security Operations Center (SOC) analyst can use Wazuh to monitor a Windows endpoint, identify relevant security events, correlate evidence, develop detection rules, and assess potential security risks.
 
 Wazuh is an open-source SIEM/XDR platform with endpoint monitoring and security event analysis capabilities. This lab focuses on these capabilities rather than treating Wazuh as a complete replacement for a traditional EDR solution.
 
-The lab is built with virtual machines in a controlled local environment. Experiments are performed using benign, reproducible actions to validate telemetry collection and investigation workflows.
+The lab is built with virtual machines in a controlled local environment. Experiments are performed using benign, reproducible actions to validate telemetry collection, detection logic, and investigation workflows.
 
 ## Objectives
 
@@ -18,6 +18,9 @@ The lab is built with virtual machines in a controlled local environment. Experi
 - Collect and investigate Windows Security events.
 - Enable process creation auditing and command-line logging.
 - Correlate process activity with user sessions and assigned privileges.
+- Collect Windows Task Scheduler Operational events.
+- Develop and validate custom Wazuh detection rules.
+- Investigate scheduled task creation, execution, and deletion.
 - Distinguish observed events, security indicators, and confirmed compromise.
 
 ## Lab Environment
@@ -29,7 +32,7 @@ The lab is built with virtual machines in a controlled local environment. Experi
 | Endpoint | Windows 10 Home 22H2 |
 | Virtualization | Oracle VirtualBox 7.2.6 |
 | Network | Isolated internal network + NAT |
-| Endpoint agent | Wazuh Agent 4.14.11 |
+| Endpoint Agent | Wazuh Agent 4.14.11 |
 
 ### Network Architecture
 
@@ -46,6 +49,7 @@ The internal network is used for communication between the endpoint and the Wazu
 A controlled test file was created and subsequently deleted from the Windows Startup directory.
 
 **Results:**
+
 - File creation detected by Wazuh (Rule ID 554).
 - File deletion detected by Wazuh (Rule ID 553).
 - File metadata and cryptographic hashes collected.
@@ -60,6 +64,7 @@ Windows Process Creation auditing (Event ID 4688) was enabled, together with com
 A controlled PowerShell process was launched to validate event collection.
 
 **Results:**
+
 - Process creation event collected locally and indexed by Wazuh.
 - Executable path, parent process, user identity, process identifiers, and command line were available.
 - Event Record ID 42586 was used to locate the exact event in Wazuh.
@@ -71,6 +76,7 @@ A controlled PowerShell process was launched to validate event collection.
 Windows process creation events were correlated with logon and privilege events.
 
 Events examined:
+
 - **4624:** Successful logon.
 - **4672:** Special privileges assigned to a new logon.
 - **4688:** Process creation.
@@ -79,11 +85,50 @@ The investigation identified linked elevated and non-elevated user sessions and 
 
 **Security interpretation:** The assignment of sensitive privileges indicates capability and potential risk, but does not prove that those privileges were actually used or that the system was compromised.
 
+### 4. Scheduled Task Detection and Investigation
+
+The Windows Task Scheduler Operational channel was enabled and configured for collection by the Wazuh agent.
+
+Six custom Wazuh rules were created to detect scheduled task lifecycle events.
+
+**Events and detection rules validated:**
+
+| Windows Event ID | Activity | Wazuh Rule ID |
+|---:|---|---:|
+| 100 | Task instance started | 100101 |
+| 102 | Task instance finished | 100102 |
+| 107 | Time trigger condition | 100103 |
+| 129 | Task process launched | 100104 |
+| 200 | Task action started | 100105 |
+| 201 | Task action completed | 100106 |
+
+Existing Wazuh rules also detected:
+
+- Event ID 106 — Task registration (Rule 67014).
+- Event ID 141 — Task deletion (Rule 67015).
+
+**Results:**
+
+- Task Scheduler Operational events successfully collected and indexed.
+- All six custom lifecycle rules validated against controlled benign tasks.
+- Task registration, triggering, process launch, action execution, and completion detected.
+- Successful task execution verified through return code `0`.
+- Deletion of the remaining test tasks detected by Wazuh.
+- Task inventory checked after cleanup; no test tasks remained.
+
+**Security interpretation:** Task registration, time-based execution, and use of `cmd.exe` do not independently establish malicious intent. A successful return code indicates execution success, not benign behavior. Investigation requires additional context, including the full command line, task configuration, creator identity, process ancestry, and resulting artifacts.
+
+**Detection limitation:** Native rules 67014 and 67015 generated alerts, but their descriptions displayed `Task Scheduler: .` because of a field interpolation mismatch. Detection itself was successful.
+
+**Key finding:** Wazuh successfully collected and detected the main stages of the Windows Scheduled Task lifecycle using native and custom rules.
+
 ## Security Assessment
 
-The experiments confirmed that the Wazuh environment can collect and index relevant Windows endpoint telemetry.
+The experiments confirmed that the Wazuh environment can collect and index relevant Windows endpoint telemetry, detect selected endpoint activities, and support evidence-based investigation.
 
-The final investigation assessed a privileged logon alert as **Benign / Likely Expected Activity**. The detection was a true positive because the special privilege assignment was correctly recorded, but the available evidence did not establish malicious activity or privilege abuse.
+The privileged logon investigation assessed an alert as **Benign / Likely Expected Activity**. The detection was a true positive because the special privilege assignment was correctly recorded, but the available evidence did not establish malicious activity or privilege abuse.
+
+The scheduled task exercise validated detection logic using controlled benign activity. It did not establish a malicious incident or demonstrate compromise.
 
 An important investigation principle demonstrated in this project is the distinction between:
 
@@ -99,6 +144,7 @@ Detailed investigation notes, observations, and results are available in the [`d
 
 - [Session Report — December 3, 2026](docs/session-2026-12-03.md)
 - [Windows Privileged Logon Investigation — December 4, 2026](docs/investigation-2026-12-04.md)
+- [Scheduled Task Detection and Investigation — December 5, 2026](docs/investigation-2026-12-05.md)
 
 ## Current Status
 
@@ -110,7 +156,11 @@ Detailed investigation notes, observations, and results are available in the [`d
 - [x] Command-line collection validated.
 - [x] User session and privilege correlation completed.
 - [x] Privileged logon alert investigation completed.
-- [x] Final investigation report completed.
+- [x] Task Scheduler Operational log collection enabled.
+- [x] Six custom Task Scheduler lifecycle rules created and validated.
+- [x] Task registration and deletion detection validated.
+- [x] Controlled scheduled task investigation completed.
+- [x] Investigation reports documented.
 - [ ] Further investigation scenarios.
 - [ ] Additional detection refinement.
 - [ ] Incident response and containment workflow.
