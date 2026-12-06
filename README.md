@@ -18,6 +18,8 @@ The lab is built with virtual machines in a controlled local environment. Experi
 - Collect and investigate Windows Security events.
 - Enable process creation auditing and command-line logging.
 - Correlate process activity with user sessions and assigned privileges.
+- Collect PowerShell Script Block Logging events (Event ID 4104).
+- Correlate PowerShell script execution with process creation events (Event ID 4688).
 - Collect Windows Task Scheduler Operational events.
 - Develop and validate custom Wazuh detection rules.
 - Investigate scheduled task creation, execution, and deletion.
@@ -122,6 +124,27 @@ Existing Wazuh rules also detected:
 
 **Key finding:** Wazuh successfully collected and detected the main stages of the Windows Scheduled Task lifecycle using native and custom rules.
 
+### 5. PowerShell Script Execution Investigation
+
+PowerShell Script Block Logging was enabled and the Microsoft-Windows-PowerShell/Operational channel was configured for collection by the Wazuh agent.
+
+A controlled PowerShell script was executed to validate Event ID 4104 collection and its correlation with Windows process creation telemetry.
+
+**Detection rule:** Custom Wazuh rule 100107 was created to identify PowerShell Script Block Logging events. The rule generates low-level alerts (level 3) for investigation and telemetry validation.
+
+**Results:**
+
+- Three Event ID 4104 records were collected and matched the custom rule.
+- Event Record ID 947 contained the controlled test script.
+- Event Record ID 943 provided command-line context for the parent PowerShell process.
+- Event Record ID 948 contained unrelated internal PowerShell content and was excluded from the primary test evidence.
+- Windows Event ID 4688 was correlated with script execution using process identifiers, parent process information, command line, and timestamps.
+- The process ID in Event 4104 (6780) matched the new process ID in Event 4688 (0x1a7c).
+
+**Security interpretation:** The observed activity was a controlled and benign test. The elevated token information was treated as contextual evidence, not proof of privilege abuse. A level 3 alert does not independently establish malicious activity or compromise.
+
+**Key finding:** PowerShell Script Block Logging collection and custom rule validation were successful. Manual correlation of Events 4104 and 4688 linked the recorded script content to the process that executed it.
+
 ## Security Assessment
 
 The experiments confirmed that the Wazuh environment can collect and index relevant Windows endpoint telemetry, detect selected endpoint activities, and support evidence-based investigation.
@@ -145,6 +168,7 @@ Detailed investigation notes, observations, and results are available in the [`d
 - [Session Report — December 3, 2026](docs/session-2026-12-03.md)
 - [Windows Privileged Logon Investigation — December 4, 2026](docs/investigation-2026-12-04.md)
 - [Scheduled Task Detection and Investigation — December 5, 2026](docs/investigation-2026-12-05.md)
+- [PowerShell Script Execution Investigation — December 6, 2026](docs/investigation-2026-12-06.md)
 
 ## Current Status
 
@@ -160,6 +184,9 @@ Detailed investigation notes, observations, and results are available in the [`d
 - [x] Six custom Task Scheduler lifecycle rules created and validated.
 - [x] Task registration and deletion detection validated.
 - [x] Controlled scheduled task investigation completed.
+- [x] PowerShell Script Block Logging collection validated.
+- [x] Custom PowerShell detection rule 100107 validated.
+- [x] PowerShell process and script block event correlation completed.
 - [x] Investigation reports documented.
 - [ ] Further investigation scenarios.
 - [ ] Additional detection refinement.
