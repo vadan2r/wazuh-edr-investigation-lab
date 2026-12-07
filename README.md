@@ -24,6 +24,7 @@ The lab is built with virtual machines in a controlled local environment. Experi
 - Develop and validate custom Wazuh detection rules.
 - Investigate scheduled task creation, execution, and deletion.
 - Distinguish observed events, security indicators, and confirmed compromise.
+- Collect and investigate Windows Registry modification events (Event ID 4657).
 
 ## Lab Environment
 
@@ -141,9 +142,30 @@ A controlled PowerShell script was executed to validate Event ID 4104 collection
 - Windows Event ID 4688 was correlated with script execution using process identifiers, parent process information, command line, and timestamps.
 - The process ID in Event 4104 (6780) matched the new process ID in Event 4688 (0x1a7c).
 
+
 **Security interpretation:** The observed activity was a controlled and benign test. The elevated token information was treated as contextual evidence, not proof of privilege abuse. A level 3 alert does not independently establish malicious activity or compromise.
 
 **Key finding:** PowerShell Script Block Logging collection and custom rule validation were successful. Manual correlation of Events 4104 and 4688 linked the recorded script content to the process that executed it.
+
+### 6. Registry Modification Investigation
+
+Windows Registry auditing was enabled for successful and failed operations, and a System Access Control List (SACL) was configured to audit successful `SetValue` operations on a controlled test key.
+
+A test registry value was modified using PowerShell to validate Windows Security Event ID 4657 collection and Wazuh detection.
+
+**Detection rule:** Custom Wazuh rule 100108 was created to identify successful Registry Value Modification events (Event ID 4657), generating level 5 alerts.
+
+**Results:**
+
+- Event ID 4657 was generated and collected by the Wazuh agent.
+- The event identified the registry key, value name, operation, and old and new values.
+- The event included the associated account, Logon ID, process name, and process ID.
+- Custom rule 100108 successfully generated a Wazuh alert for the controlled modification.
+- The process ID in EventData was distinguished from the System provider process ID.
+
+**Security interpretation:** The test modification was intentional and benign. The account and process recorded in Event 4657 establish technical context, but do not independently prove which human initiated the action. Further correlation with process creation, PowerShell logging, and session events would be needed for stronger attribution.
+
+**Key finding:** Windows Registry auditing and custom Wazuh detection were successfully validated using Event ID 4657.
 
 ## Security Assessment
 
@@ -152,6 +174,8 @@ The experiments confirmed that the Wazuh environment can collect and index relev
 The privileged logon investigation assessed an alert as **Benign / Likely Expected Activity**. The detection was a true positive because the special privilege assignment was correctly recorded, but the available evidence did not establish malicious activity or privilege abuse.
 
 The scheduled task exercise validated detection logic using controlled benign activity. It did not establish a malicious incident or demonstrate compromise.
+
+The Registry modification exercise confirmed that a registry value change can be detected and investigated through Event ID 4657. The recorded account and process provide technical attribution context, not definitive human attribution.
 
 An important investigation principle demonstrated in this project is the distinction between:
 
@@ -169,6 +193,7 @@ Detailed investigation notes, observations, and results are available in the [`d
 - [Windows Privileged Logon Investigation — December 4, 2026](docs/investigation-2026-12-04.md)
 - [Scheduled Task Detection and Investigation — December 5, 2026](docs/investigation-2026-12-05.md)
 - [PowerShell Script Execution Investigation — December 6, 2026](docs/investigation-2026-12-06.md)
+- [Registry Modification Investigation — December 7, 2026](docs/investigation-2026-12-07.md)
 
 ## Current Status
 
@@ -187,6 +212,9 @@ Detailed investigation notes, observations, and results are available in the [`d
 - [x] PowerShell Script Block Logging collection validated.
 - [x] Custom PowerShell detection rule 100107 validated.
 - [x] PowerShell process and script block event correlation completed.
+- [x] Windows Registry auditing configured and Event ID 4657 collection validated.
+- [x] Custom Registry modification detection rule 100108 validated.
+- [x] Registry modification investigation completed.
 - [x] Investigation reports documented.
 - [ ] Further investigation scenarios.
 - [ ] Additional detection refinement.
