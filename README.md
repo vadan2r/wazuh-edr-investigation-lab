@@ -25,6 +25,8 @@ The lab is built with virtual machines in a controlled local environment. Experi
 - Investigate scheduled task creation, execution, and deletion.
 - Distinguish observed events, security indicators, and confirmed compromise.
 - Collect and investigate Windows Registry modification events (Event ID 4657).
+- Audit Windows service installation through Security Event ID 4697 and System Event ID 7045.
+- Correlate controlled service installation events with process creation telemetry (Event ID 4688).
 
 ## Lab Environment
 
@@ -167,6 +169,26 @@ A test registry value was modified using PowerShell to validate Windows Security
 
 **Key finding:** Windows Registry auditing and custom Wazuh detection were successfully validated using Event ID 4657.
 
+### 7. Windows Service Installation Investigation
+
+Windows Security auditing was enabled for service installation events (Event ID 4697). System Event ID 7045 was also collected to provide complementary service installation telemetry.
+
+Two controlled Windows services were created with manual startup configuration. Neither service was started.
+
+**Detection rules:** Native Wazuh rule 61138 detected Event ID 7045. Custom rule 100109 was created and validated to detect Security Event ID 4697.
+
+**Results:**
+
+- Windows generated Event IDs 4697 and 7045 for the first controlled service installation.
+- Event ID 4697 provided the account, Logon ID, service name, binary path, and service account.
+- Event ID 4688 provided process creation evidence linking `sc.exe` to its PowerShell creator process.
+- Account, Logon ID, timestamp, and service image path supported correlation between Events 4697 and 4688.
+- Custom rule 100109 successfully generated an alert for the second controlled service installation.
+
+**Security interpretation:** Service installation is a potential persistence indicator, not proof of malicious activity. Event ID 7045 alone does not identify the installing account or process. Correlation with Security Event ID 4697 and process creation telemetry provides stronger investigative context. The controlled services remained stopped.
+
+**Key finding:** Windows service installation auditing and native/custom Wazuh detection were successfully validated. The available evidence supported technical attribution of the controlled installation but did not establish malicious activity or compromise.
+
 ## Security Assessment
 
 The experiments confirmed that the Wazuh environment can collect and index relevant Windows endpoint telemetry, detect selected endpoint activities, and support evidence-based investigation.
@@ -176,6 +198,8 @@ The privileged logon investigation assessed an alert as **Benign / Likely Expect
 The scheduled task exercise validated detection logic using controlled benign activity. It did not establish a malicious incident or demonstrate compromise.
 
 The Registry modification exercise confirmed that a registry value change can be detected and investigated through Event ID 4657. The recorded account and process provide technical attribution context, not definitive human attribution.
+
+The Windows service installation exercise validated the collection and correlation of Events 4697, 7045, and 4688. Service creation was treated as a potential persistence indicator, while the controlled test activity did not establish malicious behavior or compromise.
 
 An important investigation principle demonstrated in this project is the distinction between:
 
@@ -194,6 +218,7 @@ Detailed investigation notes, observations, and results are available in the [`d
 - [Scheduled Task Detection and Investigation — December 5, 2026](docs/investigation-2026-12-05.md)
 - [PowerShell Script Execution Investigation — December 6, 2026](docs/investigation-2026-12-06.md)
 - [Registry Modification Investigation — December 7, 2026](docs/investigation-2026-12-07.md)
+- [Windows Service Installation Investigation — December 8, 2026](docs/investigation-2026-12-08.md)
 
 ## Current Status
 
@@ -216,6 +241,9 @@ Detailed investigation notes, observations, and results are available in the [`d
 - [x] Custom Registry modification detection rule 100108 validated.
 - [x] Registry modification investigation completed.
 - [x] Investigation reports documented.
+- [x] Windows service installation auditing validated through Event IDs 4697 and 7045.
+- [x] Custom service installation detection rule 100109 validated.
+- [x] Service installation and process creation event correlation completed.
 - [ ] Further investigation scenarios.
 - [ ] Additional detection refinement.
 - [ ] Incident response and containment workflow.
