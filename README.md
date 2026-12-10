@@ -189,6 +189,35 @@ Two controlled Windows services were created with manual startup configuration. 
 
 **Key finding:** Windows service installation auditing and native/custom Wazuh detection were successfully validated. The available evidence supported technical attribution of the controlled installation but did not establish malicious activity or compromise.
 
+### 8. Windows Event Correlation Investigation
+
+A controlled registry modification was investigated by correlating Windows logon, process creation, PowerShell Script Block Logging, and registry auditing events.
+
+**Events examined:**
+
+| Windows Event ID | Activity |
+|---:|---|
+| 4624 | Logon session context |
+| 4688 | PowerShell process creation |
+| 4104 | PowerShell script block execution |
+| 4657 | Registry value modification |
+
+**Detection rules:** Custom Wazuh rules 100107 and 100108 were used to detect the PowerShell and registry events.
+
+**Results:**
+
+- Event ID 4624 provided linked logon session context.
+- Event ID 4688 identified the PowerShell process and its creator.
+- Event ID 4104 recorded the controlled registry modification command.
+- Event ID 4657 recorded the modified registry value, old and new data, process ID, and Logon ID.
+- Process ID `0x1864` in Event IDs 4688 and 4657 matched decimal PID `6244` in the PowerShell event data.
+- The Logon ID `0x27197` provided additional session correlation.
+- Wazuh successfully generated alerts through custom rules 100107 and 100108.
+
+**Security interpretation:** The matching process identifier, Logon ID, registry target, and unique test marker supported a consistent reconstruction of the controlled activity. These records provide technical process and session attribution, but do not establish the physical identity or intent of the person operating the endpoint.
+
+**Key finding:** Windows logon, process creation, PowerShell script execution, and registry modification events were successfully correlated. Wazuh collection and custom alert generation were also validated.
+
 ## Security Assessment
 
 The experiments confirmed that the Wazuh environment can collect and index relevant Windows endpoint telemetry, detect selected endpoint activities, and support evidence-based investigation.
@@ -200,6 +229,8 @@ The scheduled task exercise validated detection logic using controlled benign ac
 The Registry modification exercise confirmed that a registry value change can be detected and investigated through Event ID 4657. The recorded account and process provide technical attribution context, not definitive human attribution.
 
 The Windows service installation exercise validated the collection and correlation of Events 4697, 7045, and 4688. Service creation was treated as a potential persistence indicator, while the controlled test activity did not establish malicious behavior or compromise.
+
+The December 10 event correlation exercise demonstrated that logon, process creation, PowerShell script execution, and registry modification telemetry can be combined to reconstruct a controlled activity. The matching process and session identifiers strengthened technical attribution, while the investigation maintained the distinction between process attribution and human identity.
 
 An important investigation principle demonstrated in this project is the distinction between:
 
@@ -219,6 +250,8 @@ Detailed investigation notes, observations, and results are available in the [`d
 - [PowerShell Script Execution Investigation — December 6, 2026](docs/investigation-2026-12-06.md)
 - [Registry Modification Investigation — December 7, 2026](docs/investigation-2026-12-07.md)
 - [Windows Service Installation Investigation — December 8, 2026](docs/investigation-2026-12-08.md)
+- [Windows Service Permissions Investigation — December 9, 2026](docs/investigation-2026-12-09.md)
+- [Windows Event Correlation Investigation — December 10, 2026](docs/investigation-2026-12-10.md)
 
 ## Current Status
 
@@ -244,6 +277,9 @@ Detailed investigation notes, observations, and results are available in the [`d
 - [x] Windows service installation auditing validated through Event IDs 4697 and 7045.
 - [x] Custom service installation detection rule 100109 validated.
 - [x] Service installation and process creation event correlation completed.
+- [x] Windows service permissions investigation completed.
+- [x] Windows logon, process creation, PowerShell, and registry event correlation completed.
+- [x] Wazuh event correlation alerts validated.
 - [ ] Further investigation scenarios.
 - [ ] Additional detection refinement.
 - [ ] Incident response and containment workflow.
