@@ -218,6 +218,25 @@ A controlled registry modification was investigated by correlating Windows logon
 
 **Key finding:** Windows logon, process creation, PowerShell script execution, and registry modification events were successfully correlated. Wazuh collection and custom alert generation were also validated.
 
+### 9. Windows Network Connection Investigation
+
+Windows Filtering Platform Event ID 5156 was investigated to monitor permitted network connections from the endpoint.
+
+**Detection rule:** Custom Wazuh rule 100110, level 3, detects outbound TCP connections to destination port 22.
+
+**Results:**
+
+- Windows Filtering Platform Connection auditing was enabled.
+- The Wazuh agent Security channel filter was corrected to allow Event ID 5156 collection.
+- Raw event fields were inspected through temporary JSON archival.
+- A controlled outbound TCP connection from `WIN10-LAB` to `192.168.50.10:22` generated an alert under rule 100110.
+- A controlled outbound TCP connection to `192.168.50.10:80` generated Event ID 5156 but did not trigger rule 100110.
+- Temporary JSON archival was disabled after validation.
+
+**Security interpretation:** Event ID 5156 records a connection permitted by Windows Filtering Platform. The custom rule identifies outbound TCP connections to a commonly used SSH port; it does not establish application-layer SSH activity, successful authentication, malicious intent, or compromise.
+
+**Key finding:** Windows network connection telemetry collection and focused Wazuh detection were successfully validated through positive and negative tests.
+
 ## Security Assessment
 
 The experiments confirmed that the Wazuh environment can collect and index relevant Windows endpoint telemetry, detect selected endpoint activities, and support evidence-based investigation.
@@ -252,6 +271,7 @@ Detailed investigation notes, observations, and results are available in the [`d
 - [Windows Service Installation Investigation — December 8, 2026](docs/investigation-2026-12-08.md)
 - [Windows Service Permissions Investigation — December 9, 2026](docs/investigation-2026-12-09.md)
 - [Windows Event Correlation Investigation — December 10, 2026](docs/investigation-2026-12-10.md)
+- [Windows Network Connection Investigation — December 11, 2026](docs/investigation-2026-12-11.md)
 
 ## Current Status
 
@@ -280,6 +300,9 @@ Detailed investigation notes, observations, and results are available in the [`d
 - [x] Windows service permissions investigation completed.
 - [x] Windows logon, process creation, PowerShell, and registry event correlation completed.
 - [x] Wazuh event correlation alerts validated.
+- [x] Windows Filtering Platform connection auditing and Event ID 5156 collection validated.
+- [x] Custom outbound TCP SSH-port detection rule 100110 validated through positive and negative tests.
+- [x] Windows network connection investigation completed.
 - [ ] Further investigation scenarios.
 - [ ] Additional detection refinement.
 - [ ] Incident response and containment workflow.
