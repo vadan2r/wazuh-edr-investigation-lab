@@ -27,6 +27,10 @@ The lab is built with virtual machines in a controlled local environment. Experi
 - Collect and investigate Windows Registry modification events (Event ID 4657).
 - Audit Windows service installation through Security Event ID 4697 and System Event ID 7045.
 - Correlate controlled service installation events with process creation telemetry (Event ID 4688).
+- Assess Windows service security descriptors, executable permissions, registry permissions, and recovery configuration.
+- Correlate logon, process creation, PowerShell, and Registry events to reconstruct controlled activity.
+- Collect and investigate Windows Filtering Platform connection events (Event ID 5156).
+- Validate focused network detection logic through positive and negative tests.
 
 ## Lab Environment
 
@@ -249,7 +253,11 @@ The Registry modification exercise confirmed that a registry value change can be
 
 The Windows service installation exercise validated the collection and correlation of Events 4697, 7045, and 4688. Service creation was treated as a potential persistence indicator, while the controlled test activity did not establish malicious behavior or compromise.
 
+The service permissions investigation examined service security descriptors, executable file permissions, registry permissions, and recovery configuration. The findings provided configuration and access-control context; they did not independently establish exploitation or compromise.
+
 The December 10 event correlation exercise demonstrated that logon, process creation, PowerShell script execution, and registry modification telemetry can be combined to reconstruct a controlled activity. The matching process and session identifiers strengthened technical attribution, while the investigation maintained the distinction between process attribution and human identity.
+
+The December 11 network investigation validated collection of Windows Filtering Platform Event ID 5156 and a custom rule for outbound TCP connections to destination port 22. Positive and negative tests validated the configured detection logic. Event ID 5156 indicates that Windows Filtering Platform permitted a connection; it does not by itself prove successful TCP establishment, SSH activity, or malicious intent.
 
 An important investigation principle demonstrated in this project is the distinction between:
 
@@ -303,9 +311,13 @@ Detailed investigation notes, observations, and results are available in the [`d
 - [x] Windows Filtering Platform connection auditing and Event ID 5156 collection validated.
 - [x] Custom outbound TCP SSH-port detection rule 100110 validated through positive and negative tests.
 - [x] Windows network connection investigation completed.
-- [ ] Further investigation scenarios.
-- [ ] Additional detection refinement.
-- [ ] Incident response and containment workflow.
+
+## Future Work
+
+The following activities are outside the scope of this project's completed version 1:
+
+- Additional investigation scenarios and detection refinement may be explored in future iterations.
+- Incident response, escalation, and containment workflows are reserved for Project 2 — SOC Lab.
 
 ## Disclaimer
 
